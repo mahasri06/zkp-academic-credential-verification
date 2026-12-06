@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS branches (
     email VARCHAR(100),
     phone VARCHAR(20),
     CONSTRAINT uk_branch_company_name_loc UNIQUE (company_id, branch_name, location),
-    CONSTRAINT fk_branch_company FOREIGN KEY (company_id) REFERENCES companies(company_id) ON DELETE CASCADE,
+    CONSTRAINT fk_branch_company FOREIGN KEY (company_id) REFERENCES companies(company_id) ON DELETE RESTRICT,
     INDEX idx_branch_company (company_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS job_openings (
     application_deadline TIMESTAMP NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(20) NOT NULL DEFAULT 'OPEN',
-    CONSTRAINT fk_job_branch FOREIGN KEY (branch_id) REFERENCES branches(branch_id) ON DELETE CASCADE,
+    CONSTRAINT fk_job_branch FOREIGN KEY (branch_id) REFERENCES branches(branch_id) ON DELETE RESTRICT,
     INDEX idx_job_branch (branch_id),
     INDEX idx_job_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS eligibility_policies (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_policy_version CHECK (policy_version BETWEEN 1 AND 4294967295),
     CONSTRAINT uk_policy_id_version UNIQUE (policy_id, policy_version),
-    CONSTRAINT fk_policy_job FOREIGN KEY (job_opening_id) REFERENCES job_openings(job_opening_id) ON DELETE CASCADE,
+    CONSTRAINT fk_policy_job FOREIGN KEY (job_opening_id) REFERENCES job_openings(job_opening_id) ON DELETE RESTRICT,
     INDEX idx_policy_commitment (policy_commitment),
     INDEX idx_policy_job (job_opening_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -93,8 +93,8 @@ CREATE TABLE IF NOT EXISTS student_applications (
     updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uk_student_job_opening UNIQUE (student_id, job_opening_id),
     CONSTRAINT uk_application_student UNIQUE (application_id, student_id),
-    CONSTRAINT fk_app_student FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
-    CONSTRAINT fk_app_job FOREIGN KEY (job_opening_id) REFERENCES job_openings(job_opening_id) ON DELETE CASCADE,
+    CONSTRAINT fk_app_student FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_app_job FOREIGN KEY (job_opening_id) REFERENCES job_openings(job_opening_id) ON DELETE RESTRICT,
     INDEX idx_app_student (student_id),
     INDEX idx_app_job (job_opening_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -117,7 +117,7 @@ CREATE TABLE IF NOT EXISTS verification_sessions (
     CONSTRAINT uk_student_session_nonce UNIQUE (student_id, session_nonce),
     CONSTRAINT chk_attempt_number CHECK (attempt_number >= 1),
     CONSTRAINT fk_session_app_student FOREIGN KEY (application_id, student_id) 
-        REFERENCES student_applications(application_id, student_id) ON DELETE CASCADE,
+        REFERENCES student_applications(application_id, student_id) ON DELETE RESTRICT,
     CONSTRAINT fk_session_policy FOREIGN KEY (policy_version_id) 
         REFERENCES eligibility_policies(policy_version_id) ON DELETE RESTRICT,
     INDEX idx_session_nonce (session_nonce),
@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS verification_results (
     verified_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     verification_duration BIGINT,
     CONSTRAINT uk_result_session_id UNIQUE (session_id),
-    CONSTRAINT fk_result_session FOREIGN KEY (session_id) REFERENCES verification_sessions(session_id) ON DELETE CASCADE
+    CONSTRAINT fk_result_session FOREIGN KEY (session_id) REFERENCES verification_sessions(session_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 9. Notifications Table
@@ -151,8 +151,8 @@ CREATE TABLE IF NOT EXISTS notifications (
     sent_at TIMESTAMP NULL,
     last_error VARCHAR(500),
     CONSTRAINT chk_retry_count CHECK (retry_count >= 0),
-    CONSTRAINT fk_notif_student FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
-    CONSTRAINT fk_notif_app FOREIGN KEY (application_id) REFERENCES student_applications(application_id) ON DELETE CASCADE,
+    CONSTRAINT fk_notif_student FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_notif_app FOREIGN KEY (application_id) REFERENCES student_applications(application_id) ON DELETE RESTRICT,
     INDEX idx_notif_student (student_id),
     INDEX idx_notif_app (application_id),
     INDEX idx_notif_status (notification_status)
